@@ -1,0 +1,44 @@
+{
+  "manifest_version": 1,
+  "name": "涩图插件 (Setu Plugin)",
+  "version": "1.2.0",
+  "description": "一个可高度自定义图库和API的涩图插件，移植自 nonebot_plugin_setu_customization.",
+  "author": {
+    "name": "Roo",
+    "url": "https://github.com/Roo"
+  },
+  "license": "MIT",
+  "host_application": {
+    "min_version": "0.9.0"
+  },
+  "homepage_url": "https://github.com/your-repo/MaiBot_setu_plugin",
+  "repository_url": "https://github.com/your-repo/MaiBot_setu_plugin",
+  "keywords": ["setu", "image", "图图", "涩图", "自定义图库"],
+  "categories": ["娱乐", "图片", "内容生成"],
+  "default_locale": "zh-CN",
+  "plugin_info": {
+    "is_built_in": false,
+    "plugin_type": "content_generation",
+    "components": [
+      {
+        "type": "action",
+        "name": "get_setu_image",
+        "description": "从配置好的本地或在线图库获取一张图片。",
+        "activation_modes": ["keyword"],
+        "keywords": ["图图", "涩图", "来点图"]
+      },
+      {
+        "type": "command",
+        "name": "setu_admin",
+        "description": "管理插件，包括群聊、API、图库刷新等。"
+      }
+    ],
+    "features": [
+      "高度可定制的在线API和本地图库",
+      "支持按群聊启用/禁用",
+      "灵活的图片获取逻辑",
+      "完善的管理员指令（API测试、图库管理等）",
+      "本地数据持久化"
+    ]
+  }
+}
