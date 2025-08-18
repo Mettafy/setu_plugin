@@ -57,7 +57,7 @@ async def get_img_from_api(api_url: str, plugin_instance: 'SetuPlugin' = None) -
                 api_url,
                 allow_redirects=False,
                 ssl=False,
-                timeout=aiohttp.ClientTimeout(total=15),
+                timeout=aiohttp.ClientTimeout(total=120),
             ) as resp:
                 if resp.status >= 400:
                     logger.warning(f"API request to {api_url} failed with status code: {resp.status}")
@@ -112,13 +112,13 @@ async def send_img_to_stream(stream_id: str, img: Union[str, bytes], api_url: st
         if isinstance(img, str): # 如果是URL，先下载
             headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36"}
             async with aiohttp.ClientSession(headers=headers) as session:
-                async with session.get(img, ssl=False, timeout=aiohttp.ClientTimeout(total=20)) as resp:
+                async with session.get(img, ssl=False, timeout=aiohttp.ClientTimeout(total=120)) as resp:
                     if resp.status == 200:
                         img_bytes = await resp.read()
                         img_to_send = base64.b64encode(img_bytes).decode('utf-8')
                     else:
                         logger.warning(f"Failed to download image from {img} (API: {api_url}), status: {resp.status}")
-                        await send_api.text_to_stream(f"图片下载失败，状态码: {resp.status}\nAPI: {api_url}\nURL: {img}", stream_id)
+                        await send_api.text_to_stream(f"图片下载失败，状态码: {resp.status}\nAPI: {api_url}\n图片URL: {img}", stream_id)
                         return False
         else: # 如果是字节数据，直接编码
             img_to_send = base64.b64encode(img).decode('utf-8')
@@ -129,8 +129,10 @@ async def send_img_to_stream(stream_id: str, img: Union[str, bytes], api_url: st
         return False
 
     except Exception as e:
-        logger.error(f"Failed to send image (API: {api_url}): {e}", exc_info=True)
-        await send_api.text_to_stream(f"图片发送失败: {e}\nAPI: {api_url}", stream_id)
+        # 在记录日志和发送消息时，明确指出是哪个图片URL出了问题
+        img_url_info = f"\n图片URL: {img}" if isinstance(img, str) else ""
+        logger.error(f"Failed to send image (API: {api_url}, ImageURL: {img if isinstance(img, str) else 'N/A'}): {e}", exc_info=True)
+        await send_api.text_to_stream(f"图片发送失败: {e}\nAPI: {api_url}{img_url_info}", stream_id)
         return False
 
 

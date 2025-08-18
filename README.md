@@ -240,8 +240,6 @@ https://cdn.website.org/pic/123.jpeg
 - 接口不一定能用或稳定使用，请先用插件测试能否正常下载图片再进行绑定。
 
 **二次元图片 api**
-
-```url
 https://image.anosu.top/pixiv/direct
 https://api.lolicon.app/setu/v2
 https://api.anosu.top/img/?sort=setu
@@ -252,30 +250,19 @@ https://t.alcy.cc/pc
 https://api.yimian.xyz/img
 https://www.loliapi.com/acg/pc/
 https://www.loliapi.com/acg/pe/
-https://www.loliapi.com/bg/```
-```
-
-
+https://www.loliapi.com/bg/
 
 **R18 图片 api**
-
-```url
 https://setu.yuban10703.xyz/setu?r18=1
 https://image.anosu.top/pixiv/direct?r18=1
 https://api.lolicon.app/setu/v2?r18=1
-```
-
-
 
 **三次元图片 api**
-
-```url
 https://api.lolimi.cn/API/meizi/api.php?type=image
 https://v2.xxapi.cn/api/baisi?return=302
 https://v2.xxapi.cn/api/heisi?return=302
 http://api.sakura.gold/ksxjjtp
 https://imgapi.cn/cos.php
-```
 
 
 
