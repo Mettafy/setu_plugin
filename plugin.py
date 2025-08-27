@@ -157,7 +157,7 @@ class SetuCommand(BaseCommand):
             img_num = int(num_str) if num_str else 1
             if img_num > max_num:
                 await self.send_text(f"一次最多只能要 {max_num} 张哦~")
-                return True, "请求数量过多", False
+                return True, "请求数量过多", True
         except ValueError:
             img_num = 1
 
@@ -192,7 +192,7 @@ class SetuCommand(BaseCommand):
 
         if not all_galleries:
             await self.send_text("还没有配置任何图库API呢~")
-            return True, "无可用图库", False
+            return True, "无可用图库", True
 
         target_gallery_name = gallery_name
         fix_gallery = bool(target_gallery_name)
@@ -200,7 +200,7 @@ class SetuCommand(BaseCommand):
         if target_gallery_name and target_gallery_name not in all_galleries:
             available_galleries = "\n".join(all_galleries.keys())
             await self.send_text(f"不存在图库【{target_gallery_name}】\n可用图库如下：\n{available_galleries}")
-            return True, "图库不存在", False
+            return True, "图库不存在", True
 
         # 5. 获取图片
         danger_galleries = self.get_config("rules.danger_galleries", [])
@@ -208,7 +208,7 @@ class SetuCommand(BaseCommand):
         # 如果指定了图库，提前检查是否为危险图库
         if fix_gallery and is_group and target_gallery_name in danger_galleries:
             await self.send_text(f"【{target_gallery_name}】是危险图库，在群聊中不可用哦。")
-            return True, "指定了危险图库", False
+            return True, "指定了危险图库", True
 
         await self.send_text("图片下载中，请稍候...")
         
@@ -218,7 +218,7 @@ class SetuCommand(BaseCommand):
                 available_keys = [g for g in all_galleries.keys() if not (is_group and g in danger_galleries)]
                 if not available_keys:
                     await self.send_text("当前场景没有可用的图库。")
-                    return True, "无可用图库", False
+                    return True, "无可用图库", True
                 target_gallery_name = random.choice(available_keys)
 
             # 检查选定的图库是否危险
@@ -248,7 +248,7 @@ class SetuCommand(BaseCommand):
         if img_num > 1:
             await self.send_text("图片已全部发送完毕~")
 
-        return True, "图片发送完成", False
+        return True, "图片发送完成", True
 
 
 # ===== 管理员命令 =====
@@ -277,7 +277,7 @@ class SetuHelpCommand(BaseCommand):
 - 图图插件图片测试 [图片URL] - 测试图片URL
         """
         await self.send_text(help_text.strip())
-        return True, "帮助已发送", False
+        return True, "帮助已发送", True
 
 class SetuAdminGroupCommand(BaseCommand):
     """管理启用的群聊"""
@@ -297,12 +297,12 @@ class SetuAdminGroupCommand(BaseCommand):
                 return False, "权限不足 (群聊静默)", True
             else:
                 await self.send_text("你没有权限执行此命令哦~")
-                return True, "权限不足", False
+                return True, "权限不足", True
 
         enabled_groups = self.get_config("rules.enabled_groups", [])
         group_list_str = "\n".join(map(str, enabled_groups)) if enabled_groups else "无 (所有群聊均可使用)"
         await self.send_text(f"图图插件当前已启用的群聊白名单 (来自config.toml)：\n{group_list_str}")
-        return True, "列表已发送", False
+        return True, "列表已发送", True
 
 class SetuAdminApiCommand(BaseCommand):
     """管理图库和API"""
@@ -322,7 +322,7 @@ class SetuAdminApiCommand(BaseCommand):
                 return False, "权限不足 (群聊静默)", True
             else:
                 await self.send_text("你没有权限执行此命令哦~")
-                return True, "权限不足", False
+                return True, "权限不足", True
 
         gallery_name = self.matched_groups.get("gallery", "")
         op = self.matched_groups.get("op", "")
@@ -350,13 +350,13 @@ class SetuAdminApiCommand(BaseCommand):
                 f"--- 已加载的本地图库文件 ---\n{local_info if local_info else '无'}"
             )
             await self.send_text(f"图图插件接口管理:\n{info_str}\n\n提示: 可使用 '图图插件接口管理 [图库名] + 本地图库文件名.txt' 来添加本地图库。")
-            return True, "API列表已发送", False
+            return True, "API列表已发送", True
 
         if not op or not api_url:
             apis = galleries.get(gallery_name, [])
             api_list_str = "\n".join(f"- {api}" for api in apis) if apis else "该图库为空。"
             await self.send_text(f"图库【{gallery_name}】:\n{api_list_str}")
-            return True, "图库API列表已发送", False
+            return True, "图库API列表已发送", True
 
         if op == "+":
             # 检查是否是添加本地图库
@@ -364,7 +364,7 @@ class SetuAdminApiCommand(BaseCommand):
                 filename = api_url[4:]
                 if filename not in self.plugin.local_img_urls:
                     await self.send_text(f"本地图库文件 '{filename}' 未加载。请先确保文件存在于指定目录，然后使用 '图图插件刷新本地图库' 命令。")
-                    return True, "本地图库文件未加载", False
+                    return True, "本地图库文件未加载", True
             
             if gallery_name not in galleries:
                 galleries[gallery_name] = []
@@ -386,7 +386,7 @@ class SetuAdminApiCommand(BaseCommand):
                 self.plugin._save_data(data)
                 await self.send_text(f"已从图库【{gallery_name}】中移除 '{api_url}'。")
 
-        return True, "API操作完成", False
+        return True, "API操作完成", True
 
 class SetuAdminTestApiCommand(BaseCommand):
     """测试API接口"""
@@ -406,12 +406,12 @@ class SetuAdminTestApiCommand(BaseCommand):
                 return False, "权限不足 (群聊静默)", True
             else:
                 await self.send_text("你没有权限执行此命令哦~")
-                return True, "权限不足", False
+                return True, "权限不足", True
 
         api_url = self.matched_groups.get("api_url", "")
         if not api_url:
             await self.send_text("请输入需要测试的API链接或本地图库标记 (例如: 本地图库文件名.txt)。")
-            return True, "缺少参数", False
+            return True, "缺少参数", True
         
         await self.send_text(f"正在测试: {api_url}...")
         success, img_data, debug_info = await get_img_from_api(api_url, self.plugin)
@@ -422,7 +422,7 @@ class SetuAdminTestApiCommand(BaseCommand):
         else:
             await self.send_text(f"测试失败。\n原因: {debug_info}")
             
-        return True, "API测试完成", False
+        return True, "API测试完成", True
 
 class SetuAdminFlushCommand(BaseCommand):
     """刷新本地图库"""
@@ -442,7 +442,7 @@ class SetuAdminFlushCommand(BaseCommand):
                 return False, "权限不足 (群聊静默)", True
             else:
                 await self.send_text("你没有权限执行此命令哦~")
-                return True, "权限不足", False
+                return True, "权限不足", True
 
         flush_result = self.plugin._flush_local_galleries()
         
@@ -469,7 +469,7 @@ class SetuAdminFlushCommand(BaseCommand):
         else:
             await self.send_text("本地图库路径配置不正确或无法访问，请检查配置文件。")
 
-        return True, "刷新完成", False
+        return True, "刷新完成", True
 
 class SetuAdminTestImgCommand(BaseCommand):
     """测试图片链接"""
@@ -489,7 +489,7 @@ class SetuAdminTestImgCommand(BaseCommand):
                 return False, "权限不足 (群聊静默)", True
             else:
                 await self.send_text("你没有权限执行此命令哦~")
-                return True, "权限不足", False
+                return True, "权限不足", True
 
         # 修正正则匹配组的获取方式
         match = self.message.processed_plain_text.strip()
@@ -499,11 +499,11 @@ class SetuAdminTestImgCommand(BaseCommand):
         
         if not img_url:
             await self.send_text("请输入需要测试的图片链接。")
-            return True, "缺少参数", False
+            return True, "缺少参数", True
             
         await self.send_text(f"正在测试图片链接: {img_url}...")
         await send_img_to_stream(self.message.chat_stream.stream_id, img_url, "N/A")
-        return True, "图片测试完成", False
+        return True, "图片测试完成", True
 
 # ===== 插件注册 =====
 

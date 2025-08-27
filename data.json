@@ -1,0 +1,19 @@
+{
+    "galleries": {
+        "cos": [
+            "本地图库self_三次元cos",
+            "http://api.sakura.gold/ksxjjtp"
+        ],
+        "三次元": [
+            "https://api.lolimi.cn/API/meizi/api.php?type=image",
+            "https://v2.xxapi.cn/api/baisi?return=302",
+            "https://v2.xxapi.cn/api/heisi?return=302",
+            "https://imgapi.cn/cos.php",
+            "https://api.zhcnli.cn/api/sjtp/tupian.php?type=hs",
+            "http://api.xingchenfu.xyz/API/hstp.php",
+            "http://api.xingchenfu.xyz/API/youhuotu.php",
+            "https://api.suyanw.cn/api/jk.php",
+            "https://api.suyanw.cn/api/meizi.php"
+        ]
+    }
+}

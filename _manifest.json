@@ -9,8 +9,7 @@
   },
   "license": "AGPL-v3.0",
   "host_application": {
-    "min_version": "0.9.1",
-    "max_version": "0.10.0"
+    "min_version": "0.9.1"
   },
   "repository_url": "https://github.com/Mettafy/setu_plugin",
   "keywords": ["setu", "image","API","自定义本地图库"],
